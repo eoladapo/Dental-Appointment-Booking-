@@ -19,7 +19,17 @@ class DoctorResponse(BaseModel):
     phone: Optional[str]
     specialization_id: int
     specialization_name: Optional[str] = None
+    is_active: bool = True
+    email_verified: bool = False
+    last_login: Optional[datetime] = None
     created_at: datetime
 
     class Config:
         from_attributes = True
+
+
+class DoctorUpdate(BaseModel):
+    """Schema for updating doctor profile."""
+    name: Optional[str] = None
+    phone: Optional[str] = None
+    email: Optional[EmailStr] = None
