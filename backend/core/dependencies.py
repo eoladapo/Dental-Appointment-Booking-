@@ -6,6 +6,7 @@ from typing import Optional
 
 from backend.database import get_db
 from backend.models.user import User
+from backend.models.doctor import Doctor
 from backend.core.security import decode_access_token, verify_agent_api_key
 from backend.schemas.user import TokenData
 
@@ -55,6 +56,56 @@ async def get_current_user(
         )
     
     return user
+
+
+async def get_current_doctor(
+    token: str = Depends(oauth2_scheme),
+    db: AsyncSession = Depends(get_db)
+) -> Doctor:
+    """
+    Dependency to get the current authenticated doctor from JWT token.
+    Used for doctor dashboard endpoints.
+    
+    Raises:
+        HTTPException: If token is invalid or doctor not found
+    """
+    credentials_exception = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Could not validate credentials",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+    
+    # Decode token
+    payload = decode_access_token(token)
+    if payload is None:
+        raise credentials_exception
+    
+    # Check if this is a doctor token
+    role = payload.get("role")
+    if role != "doctor":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Access restricted to doctors only"
+        )
+    
+    doctor_id: int = payload.get("doctor_id")
+    if doctor_id is None:
+        raise credentials_exception
+    
+    # Get doctor from database
+    result = await db.execute(select(Doctor).where(Doctor.id == doctor_id))
+    doctor = result.scalar_one_or_none()
+    
+    if doctor is None:
+        raise credentials_exception
+    
+    if not doctor.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Inactive doctor account"
+        )
+    
+    return doctor
 
 
 async def get_current_active_user(
