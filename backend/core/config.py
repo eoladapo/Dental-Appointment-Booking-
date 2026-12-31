@@ -26,6 +26,8 @@ class Settings(BaseSettings):
     SECRET_KEY: str = "your-secret-key-change-this-in-production-min-32-chars"
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
+    OTP_EXPIRY_MINUTES: int = 5
+    OTP_MAX_ATTEMPTS: int = 3
     
     # API
     API_V1_PREFIX: str = "/api/v1"
@@ -35,6 +37,15 @@ class Settings(BaseSettings):
     
     # Agent API Key (for agent authentication)
     AGENT_API_KEY: Optional[str] = "agent-secret-key-change-this"
+    
+    # Email Configuration
+    EMAIL_ENABLED: bool = False  # Set to True in production
+    SMTP_HOST: str = "smtp.gmail.com"
+    SMTP_PORT: int = 587
+    SMTP_USERNAME: str = ""
+    SMTP_PASSWORD: str = ""
+    FROM_EMAIL: str = "noreply@dental.com"
+    FROM_NAME: str = "Dental Appointment System"
     
     @field_validator("BACKEND_CORS_ORIGINS", mode="before")
     @classmethod
