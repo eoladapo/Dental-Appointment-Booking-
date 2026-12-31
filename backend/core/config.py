@@ -40,10 +40,18 @@ class Settings(BaseSettings):
     
     # Email Configuration
     EMAIL_ENABLED: bool = False  # Set to True in production
+    EMAIL_PROVIDER: str = "sendgrid"  # Options: "sendgrid", "smtp"
+    
+    # SendGrid (Recommended)
+    SENDGRID_API_KEY: Optional[str] = None
+    
+    # SMTP (Alternative)
     SMTP_HOST: str = "smtp.gmail.com"
     SMTP_PORT: int = 587
     SMTP_USERNAME: str = ""
     SMTP_PASSWORD: str = ""
+    
+    # Sender Information (must be verified in email provider)
     FROM_EMAIL: str = "noreply@dental.com"
     FROM_NAME: str = "Dental Appointment System"
     

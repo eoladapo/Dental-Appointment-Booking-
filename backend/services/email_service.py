@@ -1,6 +1,6 @@
 """
 Email service for sending OTP codes and notifications.
-Supports multiple email backends (SMTP, SendGrid, AWS SES).
+Supports multiple email backends: SendGrid (recommended), SMTP, AWS SES.
 """
 import smtplib
 from email.mime.text import MIMEText
@@ -12,17 +12,28 @@ from backend.core.config import settings
 
 logger = logging.getLogger(__name__)
 
+# Try to import SendGrid (optional)
+try:
+    from sendgrid import SendGridAPIClient
+    from sendgrid.helpers.mail import Mail, Email, To, Content
+    SENDGRID_AVAILABLE = True
+except ImportError:
+    SENDGRID_AVAILABLE = False
+    logger.warning("SendGrid not installed. Install with: pip install sendgrid")
+
 
 class EmailService:
     """Email service for sending OTP codes and notifications."""
     
     def __init__(self):
+        self.provider = settings.EMAIL_PROVIDER
         self.smtp_host = settings.SMTP_HOST
         self.smtp_port = settings.SMTP_PORT
         self.smtp_username = settings.SMTP_USERNAME
         self.smtp_password = settings.SMTP_PASSWORD
         self.from_email = settings.FROM_EMAIL
         self.from_name = settings.FROM_NAME
+        self.sendgrid_api_key = settings.SENDGRID_API_KEY
     
     def send_otp_email(self, to_email: str, otp_code: str, doctor_name: str) -> bool:
         """
@@ -103,7 +114,7 @@ class EmailService:
         text_content: str
     ) -> bool:
         """
-        Send email using SMTP.
+        Send email using configured provider (SendGrid, SMTP, or console).
         
         Args:
             to_email: Recipient email
@@ -114,6 +125,56 @@ class EmailService:
         Returns:
             True if sent successfully, False otherwise
         """
+        if not settings.EMAIL_ENABLED:
+            # Development mode: just log the OTP
+            return self._log_email_to_console(to_email, subject, text_content)
+        
+        # Try SendGrid first if configured
+        if self.provider == "sendgrid" and SENDGRID_AVAILABLE and self.sendgrid_api_key:
+            return self._send_via_sendgrid(to_email, subject, html_content, text_content)
+        
+        # Fallback to SMTP
+        return self._send_via_smtp(to_email, subject, html_content, text_content)
+    
+    def _send_via_sendgrid(
+        self,
+        to_email: str,
+        subject: str,
+        html_content: str,
+        text_content: str
+    ) -> bool:
+        """Send email using SendGrid API."""
+        try:
+            message = Mail(
+                from_email=Email(self.from_email, self.from_name),
+                to_emails=To(to_email),
+                subject=subject,
+                plain_text_content=Content("text/plain", text_content),
+                html_content=Content("text/html", html_content)
+            )
+            
+            sg = SendGridAPIClient(self.sendgrid_api_key)
+            response = sg.send(message)
+            
+            if response.status_code in [200, 201, 202]:
+                logger.info(f"Email sent via SendGrid to {to_email}")
+                return True
+            else:
+                logger.error(f"SendGrid error: {response.status_code} - {response.body}")
+                return False
+                
+        except Exception as e:
+            logger.error(f"Failed to send email via SendGrid to {to_email}: {str(e)}")
+            return False
+    
+    def _send_via_smtp(
+        self,
+        to_email: str,
+        subject: str,
+        html_content: str,
+        text_content: str
+    ) -> bool:
+        """Send email using SMTP."""
         try:
             # Create message
             message = MIMEMultipart("alternative")
@@ -128,28 +189,42 @@ class EmailService:
             message.attach(part2)
             
             # Send email
-            if settings.EMAIL_ENABLED:
-                with smtplib.SMTP(self.smtp_host, self.smtp_port) as server:
-                    server.starttls()
-                    server.login(self.smtp_username, self.smtp_password)
-                    server.send_message(message)
-                logger.info(f"OTP email sent successfully to {to_email}")
-            else:
-                # Development mode: just log the OTP
-                logger.warning(f"EMAIL DISABLED - OTP for {to_email}: {html_content}")
-                print(f"\n{'='*60}")
-                print(f"📧 EMAIL (Development Mode)")
-                print(f"{'='*60}")
-                print(f"To: {to_email}")
-                print(f"Subject: {subject}")
-                print(f"OTP Code: {text_content.split('code is: ')[1].split()[0]}")
-                print(f"{'='*60}\n")
+            with smtplib.SMTP(self.smtp_host, self.smtp_port) as server:
+                server.starttls()
+                server.login(self.smtp_username, self.smtp_password)
+                server.send_message(message)
             
+            logger.info(f"Email sent via SMTP to {to_email}")
             return True
             
         except Exception as e:
-            logger.error(f"Failed to send email to {to_email}: {str(e)}")
+            logger.error(f"Failed to send email via SMTP to {to_email}: {str(e)}")
             return False
+    
+    def _log_email_to_console(
+        self,
+        to_email: str,
+        subject: str,
+        text_content: str
+    ) -> bool:
+        """Log email to console for development."""
+        logger.warning(f"EMAIL DISABLED - Logging to console")
+        print(f"\n{'='*60}")
+        print(f"📧 EMAIL (Development Mode - EMAIL_ENABLED=False)")
+        print(f"{'='*60}")
+        print(f"To: {to_email}")
+        print(f"Subject: {subject}")
+        
+        # Extract OTP from text content
+        try:
+            otp_line = [line for line in text_content.split('\n') if 'code is:' in line][0]
+            otp = otp_line.split('code is:')[1].strip().split()[0]
+            print(f"\n🔑 OTP CODE: {otp}")
+        except:
+            print(f"\nContent:\n{text_content}")
+        
+        print(f"{'='*60}\n")
+        return True
 
 
 # Global email service instance
