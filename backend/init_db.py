@@ -141,12 +141,20 @@ async def migrate_csv_data():
         
         # Create patients
         patients = {}
-        unique_patients = df[df["patient_to_attend"] != "nan"]["patient_to_attend"].unique()
+        # Filter out nan values and empty strings
+        valid_patients = df[
+            (df["patient_to_attend"] != "nan") & 
+            (df["patient_to_attend"].notna()) &
+            (df["patient_to_attend"] != "")
+        ]["patient_to_attend"].unique()
         
-        print(f"Creating {len(unique_patients)} patients...")
-        for patient_id in unique_patients:
-            if patient_id == "nan" or not patient_id:
+        print(f"Creating {len(valid_patients)} patients...")
+        for patient_id in valid_patients:
+            if not patient_id or pd.isna(patient_id):
                 continue
+            
+            # Convert to string
+            patient_id = str(patient_id).strip()
             
             # Check if patient exists
             result = await session.execute(
@@ -186,7 +194,10 @@ async def migrate_csv_data():
             
             if not result.scalar_one_or_none():
                 patient_id_str = row["patient_to_attend"]
-                patient = patients.get(patient_id_str) if patient_id_str != "nan" else None
+                # Check if patient_id is valid
+                patient = None
+                if patient_id_str and patient_id_str != "nan" and pd.notna(patient_id_str):
+                    patient = patients.get(str(patient_id_str).strip())
                 
                 appointment = Appointment(
                     date_slot=row["date_slot"],
