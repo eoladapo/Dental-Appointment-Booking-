@@ -7,6 +7,7 @@ from .appointment import (
 )
 from .doctor import DoctorCreate, DoctorResponse
 from .patient import PatientCreate, PatientResponse
+from .otp import OTPRequest, OTPVerify, OTPResponse
 
 __all__ = [
     "UserCreate",
@@ -22,4 +23,7 @@ __all__ = [
     "DoctorResponse",
     "PatientCreate",
     "PatientResponse",
+    "OTPRequest",
+    "OTPVerify",
+    "OTPResponse",
 ]
