@@ -7,9 +7,13 @@ load_dotenv()
 BASE_DIR = Path(__file__).resolve().parent.parent.parent  # project root
 CSV_PATH = str(BASE_DIR / "doctor_availability.csv")
 
-XAI_API_KEY = "xai-qNVbKs5XKZwEIib9sWYQJY9K9PWUZHBp6iEJCf151ML3lgUhFD56qRBlcRrm9pKS8CHmRIr7KWxtcqPu"
+XAI_API_KEY = os.getenv("XAI_API_KEY")
 MODEL_NAME = os.getenv("MODEL_NAME", "grok-4")
 TEMPERATURE = float(os.getenv("TEMPERATURE", "0"))
+
+# API Configuration
+API_BASE_URL = os.getenv("API_BASE_URL", "http://localhost:8000/api/v1")
+AGENT_API_KEY = os.getenv("AGENT_API_KEY")
 
 VALID_SPECIALIZATIONS = [
     "general_dentist",

@@ -4,7 +4,7 @@ from langchain_core.messages import AIMessage
 from langgraph.prebuilt import ToolNode
 from dental_agent.config.settings import XAI_API_KEY, MODEL_NAME, TEMPERATURE
 from dental_agent.models.state import AppointmentState
-from dental_agent.tools.csv_reader import (
+from dental_agent.tools.api_tools import (
     get_available_slots,
     get_patient_appointments,
     check_slot_availability,
