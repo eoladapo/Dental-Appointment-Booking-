@@ -1,8 +1,8 @@
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
 from sqlalchemy.pool import NullPool
 from typing import AsyncGenerator
-from backend.core.config import settings
-from backend.models.base import Base
+from core.config import settings
+from models.base import Base
 
 
 # Create async engine
@@ -46,7 +46,7 @@ async def init_db() -> None:
     """
     async with engine.begin() as conn:
         # Import all models to ensure they're registered
-        from backend.models import User, Doctor, Patient, Appointment, Specialization
+        from models import User, Doctor, Patient, Appointment, Specialization
         
         # Create all tables
         await conn.run_sync(Base.metadata.create_all)

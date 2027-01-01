@@ -3,7 +3,7 @@ from typing import Optional
 from passlib.context import CryptContext
 from jose import JWTError, jwt
 
-from backend.core.config import settings
+from core.config import settings
 
 
 # Password hashing context

@@ -4,11 +4,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from typing import Optional
 
-from backend.database import get_db
-from backend.models.user import User
-from backend.models.doctor import Doctor
-from backend.core.security import decode_access_token, verify_agent_api_key
-from backend.schemas.user import TokenData
+from database import get_db
+from models.user import User
+from models.doctor import Doctor
+from core.security import decode_access_token, verify_agent_api_key
+from schemas.user import TokenData
 
 
 # OAuth2 scheme for JWT token authentication

@@ -10,10 +10,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from sqlalchemy import select
-from backend.database import engine, AsyncSessionLocal
-from backend.models.base import Base
-from backend.models import User, Doctor, Patient, Appointment, Specialization
-from backend.core.security import get_password_hash
+from database import engine, AsyncSessionLocal
+from models.base import Base
+from models import User, Doctor, Patient, Appointment, Specialization
+from core.security import get_password_hash
 import pandas as pd
 from datetime import datetime
 

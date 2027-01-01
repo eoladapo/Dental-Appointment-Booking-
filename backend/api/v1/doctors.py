@@ -4,14 +4,14 @@ from sqlalchemy import select
 from sqlalchemy.orm import joinedload
 from typing import List
 
-from backend.database import get_db
-from backend.models.doctor import Doctor
-from backend.models.specialization import Specialization
-from backend.models.user import User
-from backend.schemas.doctor import DoctorCreate, DoctorResponse, DoctorUpdate
-from backend.core.dependencies import get_user_or_agent, get_current_doctor
-from backend.models.appointment import Appointment
-from backend.schemas.appointment import AppointmentResponse
+from database import get_db
+from models.doctor import Doctor
+from models.specialization import Specialization
+from models.user import User
+from schemas.doctor import DoctorCreate, DoctorResponse, DoctorUpdate
+from core.dependencies import get_user_or_agent, get_current_doctor
+from models.appointment import Appointment
+from schemas.appointment import AppointmentResponse
 
 router = APIRouter()
 

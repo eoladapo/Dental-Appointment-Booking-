@@ -9,10 +9,10 @@ from sqlalchemy import select
 from typing import List, Dict
 from datetime import datetime, date, timedelta
 
-from backend.models.doctor import Doctor
-from backend.models.patient import Patient
-from backend.models.appointment import Appointment
-from backend.models.specialization import Specialization
+from models.doctor import Doctor
+from models.patient import Patient
+from models.appointment import Appointment
+from models.specialization import Specialization
 
 
 def _parse_date_slot(date_slot: str) -> tuple:

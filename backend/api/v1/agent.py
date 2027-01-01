@@ -7,9 +7,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from langchain_core.messages import HumanMessage, AIMessage
 import uuid
 
-from backend.database import get_db
-from backend.schemas.agent import AgentChatRequest, AgentChatResponse
-from backend.dental_agent.agent_factory import create_dental_graph
+from database import get_db
+from schemas.agent import AgentChatRequest, AgentChatResponse
+from dental_agent.agent_factory import create_dental_graph
 
 router = APIRouter()
 

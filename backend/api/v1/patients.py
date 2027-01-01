@@ -5,14 +5,14 @@ from sqlalchemy.orm import joinedload
 from typing import List
 from datetime import datetime
 
-from backend.database import get_db
-from backend.models.patient import Patient
-from backend.models.appointment import Appointment
-from backend.models.doctor import Doctor
-from backend.models.user import User
-from backend.schemas.patient import PatientCreate, PatientResponse
-from backend.schemas.appointment import AppointmentResponse
-from backend.core.dependencies import get_user_or_agent
+from database import get_db
+from models.patient import Patient
+from models.appointment import Appointment
+from models.doctor import Doctor
+from models.user import User
+from schemas.patient import PatientCreate, PatientResponse
+from schemas.appointment import AppointmentResponse
+from core.dependencies import get_user_or_agent
 
 router = APIRouter()
 

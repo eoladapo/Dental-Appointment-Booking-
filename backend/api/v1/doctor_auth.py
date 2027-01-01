@@ -9,14 +9,14 @@ from datetime import datetime, timedelta
 import secrets
 import string
 
-from backend.database import get_db
-from backend.models.doctor import Doctor
-from backend.models.login_otp import LoginOTP
-from backend.schemas.otp import OTPRequest, OTPVerify, OTPResponse
-from backend.schemas.user import Token
-from backend.core.security import create_access_token
-from backend.core.config import settings
-from backend.services.email_service import email_service
+from database import get_db
+from models.doctor import Doctor
+from models.login_otp import LoginOTP
+from schemas.otp import OTPRequest, OTPVerify, OTPResponse
+from schemas.user import Token
+from core.security import create_access_token
+from core.config import settings
+from services.email_service import email_service
 
 router = APIRouter()
 

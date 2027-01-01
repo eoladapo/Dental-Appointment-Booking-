@@ -2,9 +2,9 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 
-from backend.core.config import settings
-from backend.database import init_db, close_db
-from backend.api.v1 import api_router
+from core.config import settings
+from database import init_db, close_db
+from api.v1 import api_router
 
 
 @asynccontextmanager
