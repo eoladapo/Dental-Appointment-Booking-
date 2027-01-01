@@ -1,264 +1,268 @@
 # 🦷 Dental Appointment Management System
 
-> **Status:** 🚧 Backend 85% Complete | Agent Integration Complete | Frontend Not Started
+> Full-stack dental appointment management with AI-powered conversational booking
 
-An intelligent dental appointment management system powered by **FastAPI**, **PostgreSQL**, **LangGraph**, and **Grok-4 (xAI)**. The system combines a REST API backend with a conversational AI agent for natural language appointment management.
+An intelligent dental appointment system combining **FastAPI backend** with **PostgreSQL database** and **LangGraph AI agent**, plus a **React frontend** (coming soon).
 
 [![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-green.svg)](https://fastapi.tiangolo.com/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-14+-blue.svg)](https://www.postgresql.org/)
+[![React](https://img.shields.io/badge/React-18+-blue.svg)](https://reactjs.org/)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+---
+
+## 📁 Project Structure
+
+```
+dental_agent_02/
+│
+├── backend/                      # 🐍 Python FastAPI Backend
+│   ├── api/                      # REST API endpoints
+│   ├── models/                   # Database models (SQLAlchemy)
+│   ├── schemas/                  # Pydantic validation
+│   ├── dental_agent/             # LangGraph AI agent
+│   ├── requirements.txt          # Python dependencies
+│   ├── .env                      # Backend environment variables
+│   └── main.py                   # FastAPI application
+│
+├── frontend/                     # ⚛️ React Frontend (Coming Soon)
+│   ├── src/                      # React components
+│   ├── package.json              # Node dependencies
+│   └── .env                      # Frontend environment variables
+│
+├── docs/                         # 📚 Documentation
+├── doctor_availability.csv       # Legacy data (for migration)
+└── README.md                     # This file
+```
+
+---
+
+## 🚀 Quick Start
+
+### Backend Setup
+
+```bash
+# 1. Navigate to backend
+cd backend
+
+# 2. Create virtual environment
+python -m venv venv
+
+# Activate (Windows)
+venv\Scripts\activate
+# Activate (Mac/Linux)
+source venv/bin/activate
+
+# 3. Install dependencies
+pip install -r requirements.txt
+
+# 4. Configure environment
+cp .env.example .env
+# Edit .env with your credentials
+
+# 5. Initialize database
+python init_db.py
+
+# 6. Start server
+uvicorn main:app --reload
+```
+
+Backend runs at: **http://localhost:8000**  
+API Docs: **http://localhost:8000/docs**
+
+### Frontend Setup (Coming Soon)
+
+```bash
+# 1. Navigate to frontend
+cd frontend
+
+# 2. Install dependencies
+npm install
+
+# 3. Configure environment
+cp .env.example .env
+
+# 4. Start development server
+npm run dev
+```
 
 ---
 
 ## 🏗️ Architecture
 
 ```
-┌──────────────────┐
-│  React Frontend  │  📅 Coming Soon
-└────────┬─────────┘
+┌─────────────────┐
+│ React Frontend  │  User Interface
+│ (Port 3000)     │  • Patient chat interface
+└────────┬────────┘  • Doctor dashboard
+         │            • Admin panel
          │ HTTP/REST
          ▼
-┌─────────────────┐      ┌───────────────────┐
-│   FastAPI       │◄─────┤  LangGraph Agent  │
-│   REST API      │      │   (Grok-4 xAI)    │
-│                 │      │                   │
-│ • JWT Auth      │      │ • Supervisor      │
-│ • OTP Auth      │      │ • Info Agent      │
-│ • API Key Auth  │      │ • Booking Agent   │
-│ • Email Service │      │ • Cancel Agent    │
-│ • CRUD APIs     │      │ • Reschedule      │
-└────────┬────────┘      └───────────────────┘
+┌─────────────────┐
+│ FastAPI Backend │  Business Logic
+│ (Port 8000)     │  • REST API
+│                 │  • Authentication
+│  ┌────────────┐ │  • Email service
+│  │ LangGraph  │ │
+│  │ AI Agent   │ │  Embedded Agent
+│  └────────────┘ │  • Natural language processing
+└────────┬────────┘  • Appointment booking logic
+         │
          │ SQLAlchemy ORM
          ▼
 ┌─────────────────┐
-│   PostgreSQL    │
-│   Database      │
-└─────────────────┘
-```
-
-### Integration Flow
-
-```
-User Request → LangGraph Agent → HTTP Client → FastAPI Backend → PostgreSQL
-                    ↓                              ↓
-              Natural Language               REST API + Auth
-              Understanding                  Business Logic
+│   PostgreSQL    │  Data Storage
+│   Database      │  • Users, Doctors, Patients
+└─────────────────┘  • Appointments, OTP codes
 ```
 
 ---
 
 ## ✨ Features
 
-### ✅ Implemented Backend (85%)
-- 🗄️ **Database Models**: User, Doctor, Patient, Appointment, Specialization, LoginOTP
-- 🔐 **Multi-tier Authentication**:
-  - Admin: Username/password with JWT tokens
-  - Doctor: Passwordless email OTP (SendGrid integration)
-  - Agent: API key authentication
-- 📧 **Email Service**: SendGrid with SMTP fallback
-- 📋 **Pydantic Schemas**: Full validation for all entities
-- ⚡ **Async Support**: AsyncSession with asyncpg driver
-- 🛣️ **REST API Routes**:
-  - `/api/v1/auth/` - Admin authentication
-  - `/api/v1/auth/doctor/` - Doctor OTP authentication
-  - `/api/v1/appointments/` - Full CRUD operations
-  - `/api/v1/doctors/` - Doctor management + dashboard
-  - `/api/v1/patients/` - Patient management
-- 👨‍⚕️ **Doctor Dashboard**: Profile management, appointment viewing
-- 📦 **Data Migration**: CSV to PostgreSQL migration script
-- 📚 **API Documentation**: Auto-generated Swagger UI
+### Backend (✅ Complete)
+- 🔐 **Multi-tier Authentication**
+  - Admins: JWT tokens
+  - Doctors: Email OTP (passwordless)
+  - AI Agent: API keys
+- 🤖 **LangGraph AI Agent**
+  - Natural language understanding
+  - Appointment booking/canceling/rescheduling
+  - Doctor availability queries
+- 📧 **Email Integration**
+  - SendGrid for OTP delivery
+  - Appointment notifications
+- 🗄️ **PostgreSQL Database**
+  - Async SQLAlchemy ORM
+  - Full CRUD operations
+- 📚 **Auto-generated API Docs**
+  - Swagger UI at `/docs`
+  - ReDoc at `/redoc`
 
-### ✅ Implemented Agent Integration (100%)
-- 🔌 **HTTP Client**: `api_client.py` for backend communication
-- 🛠️ **API Tools**: 7 LangChain tools refactored to use REST API:
-  - `get_available_slots()` - Query open appointments
-  - `get_patient_appointments()` - View patient bookings
-  - `check_slot_availability()` - Verify slot status
-  - `list_doctors_by_specialization()` - Find doctors
-  - `book_appointment()` - Create appointment
-  - `cancel_appointment()` - Cancel booking
-  - `reschedule_appointment()` - Change appointment time
-- 🤖 **Multi-Agent System**: Supervisor routes to specialized agents
-- 🔒 **Secure Integration**: API key authentication for all requests
-
-### 📅 Planned
-- 🎨 **React Frontend**: Modern web UI with booking interface
-- 🔄 **Real-time Updates**: WebSocket support for live changes
-- 📊 **Analytics Dashboard**: Booking statistics and insights
-- 🐳 **Docker Compose**: One-command deployment
-- 🧪 **Testing**: Pytest suite for API and agent
-- 🌍 **Production Deployment**: CI/CD pipeline
+### Frontend (📅 Planned)
+- 💬 **Patient Chat Interface**
+  - Conversational appointment booking
+  - Natural language queries
+- 👨‍⚕️ **Doctor Dashboard**
+  - View appointments
+  - Update availability
+- 👨‍💼 **Admin Panel**
+  - Manage doctors/patients
+  - System analytics
 
 ---
 
-## 🚀 Current Status
+## 🛠️ Technology Stack
 
-| Component | Status | Progress |
-|-----------|--------|----------|
-| Database Models | ✅ Complete | 100% |
-| Authentication System | ✅ Complete | 100% |
-| Email OTP Service | ✅ Complete | 100% |
-| API Routes | ✅ Complete | 100% |
-| Doctor Dashboard API | ✅ Complete | 100% |
-| Agent API Integration | ✅ Complete | 100% |
-| Data Migration Script | ✅ Complete | 100% |
-| Documentation | ✅ Complete | 100% |
-| Frontend | 📅 Planned | 0% |
-| Docker Setup | 📅 Planned | 0% |
+### Backend
+- **Framework**: FastAPI
+- **Database**: PostgreSQL + SQLAlchemy
+- **AI**: LangGraph + Grok-4 (xAI)
+- **Auth**: JWT + OTP
+- **Email**: SendGrid
 
----
-
-## 📋 Prerequisites
-
-- **Python 3.10+**
-- **PostgreSQL 14+**
-- **xAI API Key** (for Grok-4)
-- **SendGrid API Key** (optional, for email OTP)
+### Frontend (Coming Soon)
+- **Framework**: React 18
+- **State**: Redux Toolkit / Zustand
+- **UI**: Tailwind CSS / Material-UI
+- **API Client**: Axios / React Query
 
 ---
 
-## 🛠️ Installation
+## 📖 Documentation
 
-### 1. Clone Repository
+Each component has its own detailed documentation:
 
-```bash
-git clone https://github.com/eoladapo/Dental-Appointment-Booking-.git
-cd dental_agent_02
-```
+### Backend
+- [Backend README](backend/README.md) - Setup and API reference
+- [Agent Migration Guide](docs/AGENT_MIGRATION.md) - CSV to API migration
+- [SendGrid Setup](docs/SENDGRID_SETUP.md) - Email configuration
+- [Doctor API Testing](docs/DOCTOR_API_TESTING.md) - Testing guide
+- [Integration Testing](docs/INTEGRATION_TESTING.md) - End-to-end tests
 
-### 2. Create Virtual Environment
-
-```bash
-python -m venv venv
-
-# Windows
-venv\Scripts\activate
-
-# Linux/Mac
-source venv/bin/activate
-```
-
-### 3. Install Dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
-### 5. Setup PostgreSQL
-
-**Option A: Local Installation**
-```bash
-# Install PostgreSQL
-# Windows: Download from https://www.postgresql.org/download/windows/
-# Mac: brew install postgresql
-# Linux: sudo apt install postgresql
-
-# Create database
-psql -U postgres
-CREATE DATABASE dental_appointments;
-\q
-```
-
-### 6. Initialize Database
-
-```bash
-python backend/init_db.py
-```
-
-This creates:
-- All database tables
-- Admin user (username: `admin`, password: `admin123`)
-- Sample doctors and specializations
-- Migrates existing CSV data to database
+### Frontend (Coming Soon)
+- Frontend README - Component library and routing
+- UI/UX Guide - Design system and patterns
 
 ---
 
-## 🚀 Usage
+## 🔧 Development Workflow
 
-### Start Backend Server
-
-```bash
-# Terminal 1
-uvicorn backend.main:app --reload
-```
-
-Backend available at:
-- **API**: http://localhost:8000
-- **Swagger Docs**: http://localhost:8000/docs
-- **ReDoc**: http://localhost:8000/redoc
-
-### Run Agent
+### Running Both Services
 
 ```bash
-# Terminal 2
-python main.py
+# Terminal 1: Backend
+cd backend
+uvicorn main:app --reload
+
+# Terminal 2: Frontend (when available)
+cd frontend
+npm run dev
 ```
 
-**Example Interaction:**
-```
-You: Show me available orthodontist appointments
+### Making Changes
 
-Agent: I found available slots with orthodontists:
-       1. Dr. Emily Johnson - 5/10/2026 9:00 AM
-       2. Dr. Emily Johnson - 5/10/2026 10:00 AM
-       3. Dr. Sarah Wilson - 5/10/2026 11:00 AM
-       ...
+1. **Backend changes**: Modify Python files in `backend/`
+2. **Frontend changes**: Modify React files in `frontend/`
+3. **Database changes**: Create migration scripts
+4. **API changes**: Update OpenAPI schemas
 
-You: Book patient 1 with Dr. Emily Johnson at 9:00 AM on 5/10/2026
+---
 
-Agent: Checking availability...
-       ✓ Slot is available!
-       ✓ Appointment booked successfully!
-       
-       Booking Details:
-       - Patient: 1
-       - Doctor: Dr. Emily Johnson (Orthodontist)
-       - Date/Time: 5/10/2026 9:00 AM
-       - Status: Scheduled
+## 🧪 Testing
 
-You: Show my appointments
-
-Agent: You have 1 scheduled appointment:
-       1. Dr. Emily Johnson (Orthodontist)
-          Date: 5/10/2026 at 9:00 AM
-          Status: Scheduled
+### Backend Tests
+```bash
+cd backend
+pytest tests/ -v
 ```
 
-### Generate Secure Keys
+### Frontend Tests (Coming Soon)
+```bash
+cd frontend
+npm test
+```
+
+### Integration Tests
+```bash
+# Start both backend and frontend, then:
+cd backend
+pytest tests/integration/ -v
+```
+
+---
+
+## 🚢 Deployment
+
+### Backend (Production)
 
 ```bash
-# Secret key
-python -c "import secrets; print(secrets.token_urlsafe(32))"
+# Using Docker
+cd backend
+docker build -t dental-backend .
+docker run -p 8000:8000 dental-backend
 
-# API key
-python -c "import secrets; print(secrets.token_urlsafe(32))"
+# Or directly
+cd backend
+gunicorn -w 4 -k uvicorn.workers.UvicornWorker main:app
 ```
 
-### Database Migrations
+### Frontend (Production)
 
 ```bash
-# Reset database (⚠️ deletes all data)
-python backend/init_db.py
+cd frontend
+npm run build
+# Deploy build/ folder to Netlify, Vercel, etc.
 ```
 
-### Testing
-
-```bash
-# Test API endpoints
-curl -X GET http://localhost:8000/api/v1/doctors/ \
-  -H "X-API-Key: agent-api-key-change-this-in-production"
-
-# Test agent tools
-python test_agent_tools.py
-```
-
+---
 
 ## 🤝 Contributing
 
 1. Fork the repository
 2. Create feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit changes (`git commit -m 'Add some AmazingFeature'`)
+3. Commit changes (`git commit -m 'Add AmazingFeature'`)
 4. Push to branch (`git push origin feature/AmazingFeature`)
 5. Open Pull Request
 
@@ -266,7 +270,7 @@ python test_agent_tools.py
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License - see [LICENSE](LICENSE) file.
 
 ---
 
@@ -274,18 +278,17 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 - **FastAPI** - Modern Python web framework
 - **LangGraph** - Agent workflow orchestration
-- **xAI Grok-4** - Conversational AI model
-- **SendGrid** - Email delivery service
+- **xAI Grok** - Conversational AI
 - **PostgreSQL** - Reliable database
+- **SendGrid** - Email delivery
 
 ---
 
 ## 📞 Support
 
-For issues and questions:
-- 📝 [Open an issue](https://github.com/eoladapo/Dental-Appointment-Booking-/issues)
-- 📧 Email: oladapoelijah49@gmail.com
-- 📖 [Documentation](docs/)
+- 📧 Email: support@example.com
+- 📝 Issues: [GitHub Issues](https://github.com/eoladapo/Dental-Appointment-Booking-/issues)
+- 📖 Docs: [Documentation](docs/)
 
 ---
 
