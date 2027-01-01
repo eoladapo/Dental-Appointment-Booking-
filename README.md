@@ -145,38 +145,6 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 4. Configure Environment
-
-Copy `.env.example` to `.env` and update:
-
-```env
-# Database
-DATABASE_URL=postgresql+asyncpg://postgres:password@localhost:5432/dental_appointments
-
-# Security - CHANGE THESE IN PRODUCTION!
-SECRET_KEY=your-secret-key-minimum-32-characters-long
-AGENT_API_KEY=agent-api-key-change-this-in-production
-
-# xAI API
-XAI_API_KEY=xai-your-api-key-here
-MODEL_NAME=grok-4
-TEMPERATURE=0
-
-# Backend API (for agent tools)
-API_BASE_URL=http://localhost:8000/api/v1
-
-# Email Service (optional)
-EMAIL_ENABLED=true
-EMAIL_PROVIDER=sendgrid
-SENDGRID_API_KEY=your-sendgrid-api-key
-FROM_EMAIL=noreply@yourdomain.com
-FROM_NAME=Dental Appointments
-
-# App Settings
-DEBUG=True
-BACKEND_CORS_ORIGINS=http://localhost:3000,http://localhost:5173
-```
-
 ### 5. Setup PostgreSQL
 
 **Option A: Local Installation**
@@ -257,137 +225,6 @@ Agent: You have 1 scheduled appointment:
           Status: Scheduled
 ```
 
----
-
-## 📚 API Endpoints
-
-### Authentication
-
-#### Admin Login (JWT)
-```bash
-POST /api/v1/auth/login
-Body: {"username": "admin", "password": "admin123"}
-Response: {"access_token": "...", "token_type": "bearer"}
-```
-
-#### Doctor OTP Request
-```bash
-POST /api/v1/auth/doctor/request-otp
-Body: {"email": "doctor@example.com"}
-Response: {"success": true, "message": "OTP sent to your email"}
-```
-
-#### Doctor OTP Verify
-```bash
-POST /api/v1/auth/doctor/verify-otp
-Body: {"email": "doctor@example.com", "otp_code": "123456"}
-Response: {"access_token": "...", "token_type": "bearer"}
-```
-
-### Doctors
-
-```bash
-GET    /api/v1/doctors/                    # List all doctors
-GET    /api/v1/doctors/{id}                # Get doctor by ID
-GET    /api/v1/doctors/specialization/{name} # Filter by specialization
-GET    /api/v1/doctors/me/profile          # Get current doctor profile (auth)
-PUT    /api/v1/doctors/me/profile          # Update profile (auth)
-GET    /api/v1/doctors/me/appointments     # View my appointments (auth)
-```
-
-### Patients
-
-```bash
-GET    /api/v1/patients/               # List all patients
-POST   /api/v1/patients/               # Create patient
-GET    /api/v1/patients/{id}           # Get patient by ID
-GET    /api/v1/patients/search/{query} # Search patients
-```
-
-### Appointments
-
-```bash
-GET    /api/v1/appointments/           # List appointments (with filters)
-POST   /api/v1/appointments/           # Create appointment
-GET    /api/v1/appointments/{id}       # Get appointment by ID
-PUT    /api/v1/appointments/{id}       # Update appointment
-DELETE /api/v1/appointments/{id}       # Delete appointment
-```
-
-**Filters:** `?status=scheduled&doctor_id=1&patient_id=5&skip=0&limit=20`
-
----
-
-## 🗄️ Database Schema
-
-```sql
-users                          specializations
-├── id (PK)                   ├── id (PK)
-├── username (unique)         ├── name (unique)
-├── email (unique)            └── description
-├── hashed_password           
-├── is_active                 doctors
-└── is_superuser              ├── id (PK)
-                              ├── name
-login_otp                     ├── email (unique)
-├── id (PK)                   ├── phone
-├── doctor_id (FK)            ├── specialization_id (FK)
-├── otp_code                  ├── is_active
-├── expires_at                ├── email_verified
-├── is_used                   └── last_login
-└── created_at                
-                              patients
-appointments                  ├── id (PK)
-├── id (PK)                   ├── name
-├── date                      ├── email (unique)
-├── time                      ├── phone
-├── doctor_id (FK)            └── date_of_birth
-├── patient_id (FK)           
-├── status                    
-├── notes                     
-├── created_at                
-└── updated_at                
-```
-
-**Indexes:**
-- `idx_appointments_doctor_date` on (doctor_id, date)
-- `idx_appointments_status` on (status, date)
-- `idx_appointments_patient` on (patient_id, date)
-
----
-
-## 🔐 Authentication
-
-### Admin Authentication (JWT)
-1. Login with username/password
-2. Receive JWT token (30 min expiry by default)
-3. Include in requests: `Authorization: Bearer <token>`
-
-### Doctor Authentication (OTP)
-1. Request OTP code via email
-2. Verify code (5 min expiry, 3 requests/hour limit)
-3. Receive JWT token (7 days expiry)
-4. Include in requests: `Authorization: Bearer <token>`
-
-### Agent Authentication (API Key)
-1. Set `AGENT_API_KEY` in `.env`
-2. Include in requests: `X-API-Key: <key>`
-3. No expiry, used for agent-to-backend communication
-
----
-
-## 📖 Documentation
-
-- **[SendGrid Setup Guide](docs/SENDGRID_SETUP.md)** - Email service configuration
-- **[Doctor API Testing](docs/DOCTOR_API_TESTING.md)** - Test doctor dashboard endpoints
-- **[Agent Migration Guide](docs/AGENT_MIGRATION.md)** - CSV to API migration details
-- **[Integration Testing](docs/INTEGRATION_TESTING.md)** - End-to-end testing guide
-- **[Swagger UI](http://localhost:8000/docs)** - Interactive API documentation (when running)
-
----
-
-## 🛠️ Development
-
 ### Generate Secure Keys
 
 ```bash
@@ -416,44 +253,6 @@ curl -X GET http://localhost:8000/api/v1/doctors/ \
 python test_agent_tools.py
 ```
 
----
-
-## 🎯 Roadmap
-
-### Phase 1: Backend (✅ 85% Complete)
-- [x] Database models and relationships
-- [x] JWT authentication system
-- [x] Email OTP authentication
-- [x] REST API endpoints
-- [x] Doctor dashboard API
-- [x] SendGrid email integration
-- [x] API documentation
-- [ ] Unit tests for API
-- [ ] Admin dashboard endpoints
-
-### Phase 2: Agent Integration (✅ 100% Complete)
-- [x] HTTP client for backend
-- [x] Refactor tools to use API
-- [x] Update all agents (booking, cancel, reschedule, info)
-- [x] API key authentication
-- [x] Migration documentation
-- [x] Integration testing guide
-
-### Phase 3: Frontend (📅 Planned)
-- [ ] React setup with Vite
-- [ ] Doctor dashboard (OTP login, view appointments)
-- [ ] Admin dashboard (manage doctors, view stats)
-- [ ] Patient booking interface (via agent)
-- [ ] Responsive design
-
-### Phase 4: Production (📅 Planned)
-- [ ] Docker Compose setup
-- [ ] Pytest test suite
-- [ ] CI/CD pipeline (GitHub Actions)
-- [ ] Environment-specific configs
-- [ ] Cloud deployment (AWS/GCP/Azure)
-
----
 
 ## 🤝 Contributing
 
@@ -485,7 +284,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 For issues and questions:
 - 📝 [Open an issue](https://github.com/eoladapo/Dental-Appointment-Booking-/issues)
-- 📧 Email: support@example.com
+- 📧 Email: oladapoelijah49@gmail.com
 - 📖 [Documentation](docs/)
 
 ---
