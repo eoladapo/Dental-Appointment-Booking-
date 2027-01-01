@@ -1,9 +1,9 @@
 from langchain_xai import ChatXAI
 from langchain_core.prompts import ChatPromptTemplate
 from pydantic import BaseModel, Field
-from dental_agent.config.settings import XAI_API_KEY, MODEL_NAME, TEMPERATURE
-from dental_agent.models.state import AppointmentState, RouteTarget
-from dental_agent.utils import sanitize_messages
+from backend.dental_agent.config.settings import XAI_API_KEY, MODEL_NAME, TEMPERATURE
+from backend.dental_agent.models.state import AppointmentState, RouteTarget
+from backend.dental_agent.utils import sanitize_messages
 
 
 class SupervisorDecision(BaseModel):

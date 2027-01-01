@@ -8,10 +8,10 @@ from langgraph.graph import StateGraph, START, END
 from langchain_core.messages import AIMessage
 from langgraph.prebuilt import ToolNode
 
-from dental_agent.config.settings import XAI_API_KEY, MODEL_NAME, TEMPERATURE
-from dental_agent.models.state import AppointmentState
-from dental_agent.agents.supervisor import supervisor_node
-from dental_agent.utils import sanitize_messages
+from backend.dental_agent.config.settings import XAI_API_KEY, MODEL_NAME, TEMPERATURE
+from backend.dental_agent.models.state import AppointmentState
+from backend.dental_agent.agents.supervisor import supervisor_node
+from backend.dental_agent.utils import sanitize_messages
 
 
 SYSTEM_PROMPTS = {
